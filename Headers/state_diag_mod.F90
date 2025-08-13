@@ -1340,6 +1340,7 @@ MODULE State_Diag_Mod
      REAL(f4),           POINTER :: ObsPack_BLH          (:  )
      REAL(f4),           POINTER :: ObsPack_Q            (:  )
      REAL(f4),           POINTER :: ObsPack_T            (:  )
+     REAL(f4),           POINTER :: ObsPack_Lev          (:  )
 
      ! ObsPack species and metadata variables
      INTEGER                     :: ObsPack_nSpecies
@@ -2732,6 +2733,7 @@ CONTAINS
     State_Diag%ObsPack_BLH                         => NULL()
     State_Diag%ObsPack_Q                           => NULL()
     State_Diag%ObsPack_T                           => NULL()
+    State_Diag%ObsPack_Lev                         => NULL()
     State_Diag%ObsPack_nSpecies                    =  0
     State_Diag%ObsPack_Species                     => NULL()
     State_Diag%ObsPack_Species_Ind                 => NULL()

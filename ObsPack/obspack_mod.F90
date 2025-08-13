@@ -371,6 +371,11 @@ CONTAINS
     IF ( RC /= GC_SUCCESS ) RETURN
     State_Diag%ObsPack_Longitude = 0.0_f4
 
+    ALLOCATE( State_Diag%ObsPack_Lev( nObs ), STAT=RC )
+    CALL GC_CheckVar( 'State_Diag%ObsPack_Lev', 0, RC )
+    IF ( RC /= GC_SUCCESS ) RETURN
+    State_Diag%ObsPack_Lev = 0.0_f4
+
     ALLOCATE( State_Diag%ObsPack_Altitude( nObs ), STAT=RC )
     CALL GC_CheckVar( 'State_Diag%ObsPack_Altitude', 0, RC )
     IF ( RC /= GC_SUCCESS ) RETURN
@@ -749,6 +754,13 @@ CONTAINS
        State_Diag%ObsPack_Longitude => NULL()
     ENDIF
 
+    IF ( ASSOCIATED( State_Diag%ObsPack_Lev ) ) THEN
+       DEALLOCATE( State_Diag%ObsPack_Lev, STAT=RC )
+       CALL GC_CheckVar( 'State_Diag%ObsPack_Lev', 2, RC )
+       IF ( RC /= GC_SUCCESS ) RETURN
+       State_Diag%ObsPack_Lev => NULL()
+    ENDIF
+
     IF ( ASSOCIATED( State_Diag%ObsPack_Altitude ) ) THEN
        DEALLOCATE( State_Diag%ObsPack_Altitude, STAT=RC )
        CALL GC_CheckVar( 'State_Diag%ObsPack_Altitude', 2, RC )
@@ -968,6 +980,7 @@ CONTAINS
        IF ( nSamples > 0 ) THEN
 
           ! Met field quantities
+          State_Diag%ObsPack_Lev(N) = State_Diag%ObsPack_Lev(N) / nSamples
           State_Diag%ObsPack_U(N)   = State_Diag%ObsPack_U(N)   / nSamples
           State_Diag%ObsPack_V(N)   = State_Diag%ObsPack_V(N)   / nSamples
           State_Diag%ObsPack_BLH(N) = State_Diag%ObsPack_BLH(N) / nSamples
@@ -1116,10 +1129,11 @@ CONTAINS
     CALL NcDef_Var_Attributes( fId, vId, 'long_name', 'latitude'             )
     CALL NcDef_Var_Attributes( fId, vId, 'units',     'degrees_north'        )
 
-!    ! Altitude
-!    CALL NcDef_Variable( fId, 'height', NF90_FLOAT, 1, dims_1d, vId          )
-!    CALL NcDef_Var_Attributes( fId, vId, 'long_name', 'longitude'            )
-!    CALL NcDef_Var_Attributes( fId, vId, 'units',     'degrees_east'         )
+    ! Level
+    CALL NcDef_Variable( fId, 'level', NF90_FLOAT, 1, dims_1d, vId           )
+    attVal = 'GEOS-Chem level'
+    CALL NcDef_Var_Attributes( fId, vId, 'long_name', TRIM(attVal)           )
+    CALL NcDef_Var_Attributes( fId, vId, 'units',     '1'                    )
 
     ! U-wind
     CALL NcDef_Variable( fId, 'u', NF90_FLOAT, 1, dims_1d, vId               )
@@ -1207,6 +1221,9 @@ CONTAINS
 
     varName = 'lat'
     CALL NcWr( State_Diag%ObsPack_Latitude, fId, TRIM(varName), st1d, ct1d  )
+
+    varName = 'level'
+    CALL NcWr( State_Diag%ObsPack_Lev,      fId, TRIM(varName), st1d, ct1d  )
 
     varName = 'u'
     CALL NcWr( State_Diag%ObsPack_U,        fId, TRIM(varName), st1d, ct1d  )
@@ -1485,6 +1502,9 @@ CONTAINS
           !-----------------------
           ! Archive met fields
           !-----------------------
+          State_Diag%ObsPack_Lev(N) = State_Diag%ObsPack_Lev(N)              &
+                                    + L
+
           State_Diag%ObsPack_U(N)   = State_Diag%ObsPack_U(N)                &
                                     + State_Met%U(I,J,L)
 
